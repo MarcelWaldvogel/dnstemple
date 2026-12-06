@@ -67,7 +67,9 @@ def get_serial(domain, mode):
         return soa_serial_for_now()
     elif mode == 'dateserial':
         return soa_serial_for_today()
-    elif mode == 'online':
+    elif mode == "online":
+        if domain is None:
+            exit("Catalog zone must not have `serial: online`")
         soa = soa_serial_for_today() - 1
         try:
             answers = dns.resolver.resolve(domain, 'SOA', search=False)
@@ -80,7 +82,8 @@ def get_serial(domain, mode):
                 soa = answers[0].serial
             return soa + 1  # Next
         except dns.exception.DNSException as e:
-            sys.stderr.write(f"""WARNING: Could not obtain current SOA serial for {domain}
+            sys.stderr.write(f"""WARNING: Could not obtain current SOA serial for {
+                domain}
 ({e}), falling back to {soa + 1}\n""")
         return soa + 1
     else:
@@ -88,7 +91,9 @@ def get_serial(domain, mode):
         try:
             return int(mode)
         except ValueError:
-            exit(f"Unknown value for config.serial: {mode}")
+            exit(f"""Unknown value for {
+                "config.serial" if domain is not None else "catalog.serial"
+            }: {mode}""")
 
 
 def expand_variables(filename, line, config,
@@ -267,30 +272,38 @@ def update_catalog(config, domains):
     # Read catalog
     lines = []
     ptrs = set()
+    serial = get_serial(None, config["catalog"]["serial"]
+                        if "serial" in config["catalog"] else "1")
     try:
         with open(fn, 'r') as f:
             for line in f.readlines():
                 parts = line.strip().split()
                 if len(parts) > 2 and parts[-2].upper() == 'PTR':
                     if parts[-1][:-1] in domains:
-                        # In existing catalog, keep
+                        # Catalog domain entry already exists: keep
                         lines.append(line)
                         ptrs.add(parts[-1][:-1])
                     else:
-                        # In existing catalog, remove
+                        # Catalog domain no longer present: remove
+                        changed = True
+                if len(parts) > 6 and parts[2].upper() == "SOA":
+                    if parts[5] != serial:
+                        parts[5] = serial
+                        lines.append("\t".join(ptrs))
                         changed = True
                 else:
                     lines.append(line)
     except FileNotFoundError:
         # Use a default context with NS for backward compatibility
         lines = [
-            f'@\t0\tSOA\tns.{domain}. hostmaster.{domain}. 1 1h 30m 1w 5m\n'
-            f'\t0\tNS\tns.{domain}.\n'
+            f"""@\t0\tSOA\tns.{domain}. hostmaster.{domain}. {
+                serial} 1h 30m 1w 5m\n"""
+            f"\t0\tNS\tns.{domain}.\n"
             'version\t0\tTXT\t"2"\n'
         ]
         changed = True
 
-    # Not yet in catalog, add
+    # Processed any domains not in catalog yeat: add
     for d in domains - ptrs:
         u = str(uuid.uuid4())
         lines.append(f'{u}.zones\t0\tPTR\t{d}.\n')

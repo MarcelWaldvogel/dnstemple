@@ -6,7 +6,7 @@ Maintaining several domains ("zones") can be a hassle. Often, a lot of basic
 information is shared between domains (name, mail or web servers, anti-spam
 configuration etc.). `CNAME`s can help to keep information in a single location,
 but are not compatible e.g. with information stored at the apex (the domain name
-itelf), and thus are of limited or no use for the above-mentioned shared
+itself), and thus are of limited or no use for the above-mentioned shared
 information. When creating a new zone, a previous zone can be copied; however,
 if later things have to change for these domains, a lot of manual labor is
 required, prone to errors. DNS Temple tries to simplify this.
@@ -18,64 +18,64 @@ required, prone to errors. DNS Temple tries to simplify this.
 Main site:
 
 ```bind
-$ORIGIN		example.com.
-$TTL		86400
-@		SOA	(ns1.example.com. hostmaster.example.com. 2020121901 3600 1800 2419200 300)
-		NS	ns1.example.com.
-		NS	ns2.example.com.
-		MX	10 mail.example.com.
-		TXT	"v=spf1 mx ~all"
-		TXT	"google-site-verification=zeePiegahyeiVoh4SheiK5ootees2Uy4DaiKawoh"
-		A	192.0.2.80
-		AAAA	2001:db8:1234:5678::80
-		CAA	0 issue "letsencrypt.org"
-ns1		A	203.0.113.53
-		AAAA	2001:db8:1:2::53
-ns2		A	198.51.100.53
-		AAAA	2001:db8:3:4::53
+$ORIGIN         example.com.
+$TTL            86400
+                SOA     (ns1.example.com. hostmaster.example.com. 2020121901 3600 1800 2419200 300)
+                NS      ns1.example.com.
+                NS      ns2.example.com.
+                MX      10 mail.example.com.
+                TXT     "v=spf1 mx ~all"
+                TXT     "google-site-verification=zeePiegahyeiVoh4SheiK5ootees2Uy4DaiKawoh"
+                A       192.0.2.80
+                AAAA    2001:db8:1234:5678::80
+                CAA     0 issue "letsencrypt.org"
+ns1             A       203.0.113.53
+                AAAA    2001:db8:1:2::53
+ns2             A       198.51.100.53
+                AAAA    2001:db8:3:4::53
 # Web
-www		A	192.0.2.80
-		AAAA	2001:db8:1234:5678::80
+www             A       192.0.2.80
+                AAAA    2001:db8:1234:5678::80
 # Mail
-autodiscover	CNAME	mail
-autoconfig	CNAME	mail
-mail		A	192.0.2.25
-		AAAA	2001:db8:1234:5678::25
-smtp		CNAME	mail
-imap		CNAME	mail
-dkim._domainkey	TXT	"v=DKIM1;k=rsa;t=s;s=email;p=MII..."
-_dmarc		TXT	"v=DMARC1; p=none; rua=mailto:dkim@example.com; fo=1:d:s"
+autodiscover    CNAME   mail
+autoconfig      CNAME   mail
+mail            A       192.0.2.25
+                AAAA    2001:db8:1234:5678::25
+smtp            CNAME   mail
+imap            CNAME   mail
+dkim._domainkey TXT     "v=DKIM1;k=rsa;t=s;s=email;p=MII..."
+_dmarc          TXT     "v=DMARC1; p=none; rua=mailto:dkim@example.com; fo=1:d:s"
 # Cloud
-cloud		A	192.0.2.90
-		AAAA	2001:db8:1234:5678::90
+cloud           A       192.0.2.90
+                AAAA    2001:db8:1234:5678::90
 ```
 
 One of many secondary sites:
 
 ```bind
-$ORIGIN		example.ch.
-$TTL		86400
-@		SOA	(ns1.example.com. hostmaster.example.com. 2020121901 3600 1800 2419200 300)
-		NS	ns1.example.com.
-		NS	ns2.example.com.
-		MX	10 mail.example.com.
-		TXT	"v=spf1 mx ~all"
-		TXT	"google-site-verification=isei8oox1gahc7oox1ezith9eith2ki8aigh9aiD"
-		A	192.0.2.80
-		AAAA	2001:db8:1234:5678::80
-		CAA	0 issue "letsencrypt.org"
+$ORIGIN         example.ch.
+$TTL            86400
+@               SOA     (ns1.example.com. hostmaster.example.com. 2020121901 3600 1800 2419200 300)
+                NS      ns1.example.com.
+                NS      ns2.example.com.
+                MX      10 mail.example.com.
+                TXT     "v=spf1 mx ~all"
+                TXT     "google-site-verification=isei8oox1gahc7oox1ezith9eith2ki8aigh9aiD"
+                A       192.0.2.80
+                AAAA    2001:db8:1234:5678::80
+                CAA     0 issue "letsencrypt.org"
 # Web
-www		A	192.0.2.80
-		AAAA	2001:db8:1234:5678::80
+www             A       192.0.2.80
+                AAAA    2001:db8:1234:5678::80
 # Mail
-autodiscover	CNAME	mail
-autoconfig	CNAME	mail
-mail		A	192.0.2.25
-		AAAA	2001:db8:1234:5678::25
-smtp		CNAME	mail
-imap		CNAME	mail
-dkim._domainkey	TXT	"v=DKIM1;k=rsa;t=s;s=email;p=MII..."
-_dmarc		TXT	"v=DMARC1; p=none; rua=mailto:dkim@example.com; fo=1:d:s"
+autodiscover    CNAME   mail
+autoconfig      CNAME   mail
+mail            A       192.0.2.25
+                AAAA    2001:db8:1234:5678::25
+smtp            CNAME   mail
+imap            CNAME   mail
+dkim._domainkey TXT     "v=DKIM1;k=rsa;t=s;s=email;p=MII..."
+_dmarc          TXT     "v=DMARC1; p=none; rua=mailto:dkim@example.com; fo=1:d:s"
 ```
 
 The `mail`, `_dkim`, and `www` entries could be changed to `CNAME`s and the SPF
@@ -119,63 +119,63 @@ variables:
 - `header.t`:
 
 ```bind
-$ORIGIN		{_domain}
-$TTL		86400
-@		SOA	(ns1.example.com. hostmaster.example.com. {_serial} 3600 1800 2419200 300)
-		NS	ns1.example.com.
-		NS	ns2.example.com.
-		CAA	0 issue "{ca}"
+$ORIGIN                  {_domain}
+$TTL                     86400
+@                        SOA     (ns1.example.com. hostmaster.example.com. {_serial} 3600 1800 2419200 300)
+                         NS      ns1.example.com.
+                         NS      ns2.example.com.
+                         CAA     0 issue "{ca}"
 ```
 
 - `mail.t`:
 
 ```bind
-$DEFAULT			domain	{_domain}.
-$ADDRESS			mail	mail
+$DEFAULT                 domain  {_domain}.
+$ADDRESS                 mail    mail
 
-{domain}			MX	10 mail.example.com.
-				TXT	"v=spf1 mx ~all"
-autodiscover.{domain}		CNAME	mail
-autoconfig.{domain}		CNAME	mail
-smtp.{domain}			CNAME	mail
-imap.{domain}			CNAME	mail
-dkim._domainkey.{domain}	TXT	"v=DKIM1;k=rsa;t=s;s=email;p={dkimkey}"
-_dmarc.{domain}			TXT	"v=DMARC1; p=none; rua=mailto:dkim@example.com; fo=1:d:s"
+{domain}                 MX      10 mail.example.com.
+                         TXT     "v=spf1 mx ~all"
+autodiscover.{domain}    CNAME   mail
+autoconfig.{domain}      CNAME   mail
+smtp.{domain}            CNAME   mail
+imap.{domain}            CNAME   mail
+dkim._domainkey.{domain} TXT     "v=DKIM1;k=rsa;t=s;s=email;p={dkimkey}"
+_dmarc.{domain}          TXT     "v=DMARC1; p=none; rua=mailto:dkim@example.com; fo=1:d:s"
 ```
 
 - `web.t`:
 
 ```bind
-$ADDRESS	web	@
-$ADDRESS	web	www
+$ADDRESS                 web     @
+$ADDRESS                 web     www
 ```
 
 - `common.t`:
 
 ```bind
-$INCLUDE	header.t
-$INCLUDE	mail.t
-$INCLUDE	web.t
+$INCLUDE                 header.t
+$INCLUDE                 mail.t
+$INCLUDE                 web.t
 ```
 
 These configuration templates will be shared among the zones, resulting in much
 more compact files:
 
 ```bind
-$INCLUDE	common.t
-$INCLUDE	mail.t	domain=noreply
-$ADDRESS	ns1	ns1
-$ADDRESS	ns2	ns2
-$ADDRESS	cloud	cloud
-@		TXT	"google-site-verification=zeePiegahyeiVoh4SheiK5ootees2Uy4DaiKawoh"
+$INCLUDE                 common.t
+$INCLUDE                 mail.t  domain=noreply
+$ADDRESS                 ns1     ns1
+$ADDRESS                 ns2     ns2
+$ADDRESS                 cloud   cloud
+@                        TXT     "google-site-verification=zeePiegahyeiVoh4SheiK5ootees2Uy4DaiKawoh"
 ```
 
 ```bind
-$INCLUDE	common.t
-$ADDRESS	ns1	ns1
-$ADDRESS	ns2	ns2
-$ADDRESS	cloud	cloud
-@		TXT	"google-site-verification=isei8oox1gahc7oox1ezith9eith2ki8aigh9aiD"
+$INCLUDE                 common.t
+$ADDRESS                 ns1     ns1
+$ADDRESS                 ns2     ns2
+$ADDRESS                 cloud   cloud
+@                        TXT     "google-site-verification=isei8oox1gahc7oox1ezith9eith2ki8aigh9aiD"
 ```
 
 # Syntax
@@ -196,7 +196,7 @@ The new or extended statements are:
 
 ## Configuration file
 
-The configuration file is structured as follows:
+The configuration file is structured as follows (the catalog zone is optional):
 
 ```yaml
 config:
@@ -205,6 +205,11 @@ config:
 extensions:
   in: <extension on input file names>
   out: <extension for output file names>
+  catalog: <extension for the catalog zone>
+catalog:
+  serial: <`dateserial`|`unixtime`|any integer>
+  maintain: <`multiple-files`|`always`>
+  domain: <domain of the catalog zone itself>
 addresses:
   <name1>: <addresses1…>
   <name2>: <addresses2…>
@@ -224,16 +229,26 @@ variable, below.
 
 Serial number modes are as follows:
 
-- `online`: Queries the name servers and increments; but uses at least the value
+- `dateserial`: Uses the `YYYYMMDD00` format
+- `unixtime` (default): Uses the current second since start of the epoch
+- `online` (only for regular zones, i.e., not for catalog zones):
+  Queries the name servers and increments; but uses at least the value
   that `dateserial` would produce. For this, existing `SOA` serials are obtained
   by querying the local resolver and an authoritative name server. Highest
   priority for authoritative name server is given to the _master name_ (`MNAME`)
   extracted from the `SOA` record returned by the local resolver, with the
   remaining `NS` entries as fallbacks. The minimum SOA corresponds to what
   `date -u +%Y%m%d00` would return.
-- `dateserial`: Uses the `YYYYMMDD00` format
-- `unixtime` (default): Uses the current second since start of the epoch
 - An integer, e.g. `1`: Use this integer as the serial number
+
+### Catalog zones
+
+If the `catalog` is defined, a catalog zone will be maintained, _if_ at least
+two domains are configured _or_ `maintain: always` is set.
+
+⚠️ Catalog zone SOA is only updated if it follows the catalog SOA syntax
+generated by DNSTemple, i.e., `SOA` is the third word and the serial is the
+sixth word.
 
 ## Variables
 

@@ -3,6 +3,9 @@ config:
     skip:      empty,comment
 
 catalog:
+    # In practice, you probably want `unixtime` here,
+    # this is just for repeatability of the test
+    serial:    2
     maintain:  multiple-files
     domain:    example.catalog
 

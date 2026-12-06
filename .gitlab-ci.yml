@@ -46,30 +46,12 @@ unit:
         path: coverage.xml
 
 # versions (now in test)
-py36:
+py313:
   stage: test
-  image: python:3.6
+  image: python:3.13
   script:
     - pip3 install tox
-    - tox -e py36
-py37:
-  stage: test
-  image: python:3.7
-  script:
-    - pip3 install tox
-    - tox -e py37
-py38:
-  stage: test
-  image: python:3.8
-  script:
-    - pip3 install tox
-    - tox -e py38
-py310:
-  stage: test
-  image: python:3.10
-  script:
-    - pip3 install tox
-    - tox -e py310
+    - tox -e py313
 pypy37:
   stage: test
   image: pypy:3.7
