@@ -82,8 +82,8 @@ def get_serial(domain, mode):
                 soa = answers[0].serial
             return soa + 1  # Next
         except dns.exception.DNSException as e:
-            sys.stderr.write(f"""WARNING: Could not obtain current SOA serial for {
-                domain}
+            sys.stderr.write(
+                f"""WARNING: Could not obtain current SOA serial for {domain}
 ({e}), falling back to {soa + 1}\n""")
         return soa + 1
     else:
