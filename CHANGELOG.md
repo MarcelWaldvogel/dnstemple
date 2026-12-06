@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and this
 project adheres to [Semantic Versioning](https://semver.org/).
 
+# 1.1.2 - 2026-12-06
+
+## Added
+
+- Deduplicate domain lines in the catalog zone
+- If no SOA line (matching our format, i.e., `SOA` in the third field)
+  exists in a catalog zone, one will be added
+
+## Fixed
+
+- Removed source of catalog zone line duplication
+- SOA line in catalog zone was removed entirely; fixed
+
+## Changed
+
 # 1.1.1 - 2026-12-06
 
 ## Added

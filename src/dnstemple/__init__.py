@@ -272,35 +272,51 @@ def update_catalog(config, domains):
     # Read catalog
     lines = []
     ptrs = set()
-    serial = get_serial(None, config["catalog"]["serial"]
-                        if "serial" in config["catalog"] else "1")
+    serial = str(get_serial(None, config["catalog"]["serial"]
+                            if "serial" in config["catalog"] else "1"))
+    soa_template = f"""@\t0\tSOA\tns.{domain}. hostmaster.{domain}. {
+        serial} 1h 30m 1w 5m\n"""
+    soa_seen = False
     try:
         with open(fn, 'r') as f:
             for line in f.readlines():
                 parts = line.strip().split()
                 if len(parts) > 2 and parts[-2].upper() == 'PTR':
                     if parts[-1][:-1] in domains:
-                        # Catalog domain entry already exists: keep
-                        lines.append(line)
-                        ptrs.add(parts[-1][:-1])
+                        if parts[-1][:-1] in ptrs:
+                            # Duplicate line, remove
+                            changed = True
+                        else:
+                            # Catalog domain entry already exists: keep
+                            lines.append(line)
+                            ptrs.add(parts[-1][:-1])
                     else:
                         # Catalog domain no longer present: remove
                         changed = True
-                if len(parts) > 6 and parts[2].upper() == "SOA":
+                elif len(parts) > 6 and parts[2].upper() == "SOA":
+                    soa_seen = True
                     if parts[5] != serial:
                         parts[5] = serial
-                        lines.append("\t".join(ptrs))
+                        lines.append("\t".join(parts) + "\n")
+                        # A normal serial-increment-only should not trigger
+                        # a change, but we cannot distinguish this from a
+                        # serial format change
+                        # (e.g. "1" -> "unixtime" -> "dateserial" or similar)
+                        # We err on the side of doing potential unnecessary
+                        # work at the DNS servers to ensure correctness.
                         changed = True
+                    else:
+                        lines.append(line)
                 else:
                     lines.append(line)
+        if not soa_seen:
+            lines.insert(0, soa_template)
+            changed = True
     except FileNotFoundError:
         # Use a default context with NS for backward compatibility
-        lines = [
-            f"""@\t0\tSOA\tns.{domain}. hostmaster.{domain}. {
-                serial} 1h 30m 1w 5m\n"""
-            f"\t0\tNS\tns.{domain}.\n"
-            'version\t0\tTXT\t"2"\n'
-        ]
+        lines = [soa_template,
+                 f"""\t0\tNS\tns.{domain}.\nversion\t0\tTXT\t"2"\n"""
+                 ]
         changed = True
 
     # Processed any domains not in catalog yeat: add
